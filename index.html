@@ -1,890 +1,1207 @@
 <!DOCTYPE html>
-<html lang="uz" class="scroll-smooth">
+<html lang="uz">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SafarAI — O‘zbekiston bo‘ylab aqlli sayohat gidi</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <meta name="description" content="SafarAI — O‘zbekiston bo‘ylab shaxsiy sayohat marshrutlari, UZS byudjet hisoblagichi, milliy taomlar va oshxonalar ro‘yxati hamda interaktiv xarita." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --primary-dark: #093256;
+      --accent: #d97706;
+      --accent-soft: #fef3c7;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --success: #047857;
+      --success-bg: #ecfdf5;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    header {
+      background: rgba(255, 255, 255, 0.96);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      backdrop-filter: blur(8px);
+    }
+
+    .nav-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 68px;
+      flex-wrap: wrap;
+      padding: 8px 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), #1d70b8);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+    }
+
+    .brand-title { font-weight: 800; font-size: 18px; line-height: 1.1; }
+    .brand-sub { font-size: 11px; font-weight: 700; color: var(--accent); letter-spacing: 0.05em; }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .lang-group {
+      display: inline-flex;
+      background: #f1f5f9;
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .lang-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-tg {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--primary);
+      color: #fff;
+      text-decoration: none;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .btn-tg:hover { background: var(--primary-dark); }
+
+    .hero {
+      padding: 40px 0 24px;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: #92400e;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-size: clamp(28px, 5vw, 42px);
+      line-height: 1.18;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    .hero p {
+      max-width: 700px;
+      margin: 0 auto;
+      color: var(--muted);
+      font-size: 15px;
+    }
+        .sim-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 24px;
+      margin: 24px 0 28px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .sim-grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+    }
+
+    .card-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .field { margin-bottom: 18px; }
+    .field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+
+    select, input[type="number"] {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 11px;
+      border: 1px solid #cbd5e1;
+      font-size: 14px;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .pill-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .pill-row.three { grid-template-columns: repeat(3, 1fr); }
+
+    .choice-btn {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 10px 8px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      font-family: inherit;
+    }
+
+    .choice-btn.active {
+      border-color: var(--primary);
+      background: #eff6ff;
+      color: var(--primary);
+    }
+
+    .traveler-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .counter {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .cnt-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .budget-hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .btn-generate {
+      width: 100%;
+      padding: 13px 18px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), #1d70b8);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .btn-generate:hover { filter: brightness(1.05); }
+
+    .summary-banner {
+      background: var(--success-bg);
+      border: 1px solid #a7f3d0;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .total-price {
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--success);
+      margin: 4px 0;
+    }
+
+    .cost-breakdown {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 12px;
+    }
+
+    .cost-item {
+      background: #fff;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid #d1fae5;
+    }
+
+    .day-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      background: #fff;
+    }
+
+    .day-title {
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 6px;
+      font-size: 14px;
+    }
+
+    .day-card ul {
+      padding-left: 18px;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .day-card li { margin-bottom: 4px; }
+
+    .extras-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 24px;
+      margin-bottom: 48px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .extras-grid { grid-template-columns: 1fr; }
+      .cost-breakdown { grid-template-columns: 1fr; }
+    }
+
+    .food-tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .food-tag {
+      background: var(--accent-soft);
+      color: #92400e;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+
+    .place-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      background: #fff;
+    }
+
+    .place-name { font-weight: 700; font-size: 14px; color: var(--text); }
+    .place-meta { font-size: 12px; color: var(--primary); font-weight: 600; margin: 2px 0; }
+    .place-desc { font-size: 13px; color: var(--muted); }
+
+    #map {
+      width: 100%;
+      height: 360px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      z-index: 1;
+    }
+
+    .map-points {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .point-chip {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--text);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .point-chip:hover {
+      border-color: var(--primary);
+      background: #eff6ff;
+      color: var(--primary);
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 24px 0;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav-wrap">
+      <a href="#" class="brand">
+        <div class="brand-icon"><i class="fa-solid fa-compass"></i></div>
+        <div>
+          <div class="brand-title">SafarAI</div>
+          <div class="brand-sub" id="brandSub">O‘ZBEKISTON SAYOHAT GIDI</div>
+        </div>
+      </a>
+
+      <div class="nav-actions">
+        <div class="lang-group" role="group" aria-label="Language">
+          <button type="button" class="lang-btn active" data-lang="uz">UZ</button>
+          <button type="button" class="lang-btn" data-lang="ru">RU</button>
+          <button type="button" class="lang-btn" data-lang="en">EN</button>
+        </div>
+        <a href="https://t.me/Safar_ai_uzb_bot" target="_blank" rel="noopener" class="btn-tg">
+          <i class="fa-brands fa-telegram"></i>
+          <span id="tgBtnText">Telegramda ochish</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="badge" id="heroBadge">MARSHRUT • BYUDJET • OSHXONALAR • XARITA</div>
+      <h1 id="heroTitle">O‘zbekiston bo‘ylab shaxsiy sayohat rejasini tuzing</h1>
+      <p id="heroDesc">Yo‘nalish, kunlar soni, kim bilan sayohat qilishingiz va UZS byudjetingizni tanlang — SafarAI kunlik reja, xarajatlar, milliy taomlar oshxonalari hamda xaritani ko‘rsatadi.</p>
+    </section>
+
+    <section class="sim-grid">
+      <div class="card">
+        <div class="card-title"><i class="fa-solid fa-sliders"></i> <span id="formTitle">Sayohat parametrlari</span></div>
+
+        <div class="field">
+          <label class="field-label" for="destSelect" id="lblDest">Yo‘nalishni tanlang</label>
+          <select id="destSelect">
+            <option value="samarkand">Samarqand</option>
+            <option value="bukhara">Buxoro</option>
+            <option value="khiva">Xiva</option>
+            <option value="zaamin">Zomin</option>
+            <option value="combo">Samarqand + Buxoro</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label class="field-label" id="lblDays">Kunlar soni</label>
+          <div class="pill-row" id="daysGroup">
+            <button type="button" class="choice-btn" data-days="1">1 kun</button>
+            <button type="button" class="choice-btn active" data-days="2">2 kun</button>
+            <button type="button" class="choice-btn" data-days="3">3 kun</button>
+            <button type="button" class="choice-btn" data-days="5">5 kun</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label" id="lblGroup">Kim bilan sayohat qilasiz?</label>
+          <div class="pill-row three" id="groupGroup">
+            <button type="button" class="choice-btn active" data-group="solo">Yolg‘iz</button>
+            <button type="button" class="choice-btn" data-group="friends">Do‘stlar</button>
+            <button type="button" class="choice-btn" data-group="family">Oila</button>
+          </div>
+          <div class="traveler-box">
+            <span id="lblTravelers" style="font-size:13px;font-weight:600;">Sayohatchilar soni:</span>
+            <div class="counter">
+              <button type="button" class="cnt-btn" id="minusBtn">−</button>
+              <strong id="travelerCount">1</strong>
+              <button type="button" class="cnt-btn" id="plusBtn">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="budgetInput" id="lblBudget">Byudjet (UZS so‘mda)</label>
+          <input type="number" id="budgetInput" min="150000" step="50000" value="1800000" />
+          <div class="pill-row three" style="margin-top:8px;" id="presetBudgets">
+            <button type="button" class="choice-btn" data-budget="800000">800 000</button>
+            <button type="button" class="choice-btn active" data-budget="1800000">1 800 000</button>
+            <button type="button" class="choice-btn" data-budget="4500000">4 500 000</button>
+          </div>
+          <div class="budget-hint" id="budgetHint">Kiritilgan byudjet asosida turar joy, ovqat va transport ulushi hisoblanadi.</div>
+        </div>
+
+        <button type="button" class="btn-generate" id="generateBtn">
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+          <span id="btnGenText">Reja, oshxona va xaritani yangilash</span>
+        </button>
+      </div>
+
+      <div class="card" id="resultCard">
+        <div class="card-title"><i class="fa-solid fa-route"></i> <span id="resTitle">Tayyor sayohat rejasi</span></div>
+
+        <div class="summary-banner">
+          <div id="resMeta" style="font-size:13px;font-weight:600;color:#065f46;"></div>
+          <div class="total-price" id="resTotal">0 UZS</div>
+          <div id="resDiff" style="font-size:12px;font-weight:600;"></div>
+          <div class="cost-breakdown">
+            <div class="cost-item"><span id="lblStay">Turar joy</span>: <strong id="costStay">0</strong></div>
+            <div class="cost-item"><span id="lblFood">Ovqatlanish</span>: <strong id="costFood">0</strong></div>
+            <div class="cost-item"><span id="lblTransport">Transport / Kirish</span>: <strong id="costTrans">0</strong></div>
+          </div>
+        </div>
+
+        <div id="daysContainer"></div>
+      </div>
+    </section>
+
+    <section class="extras-grid">
+      <div class="card">
+        <div class="card-title"><i class="fa-solid fa-utensils"></i> <span id="foodSectionTitle">Milliy taomlar va oshxonalar</span></div>
+        <div class="food-tag-row" id="foodTags"></div>
+        <div id="placesContainer"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><i class="fa-solid fa-map-location-dot"></i> <span id="mapSectionTitle">Yo‘nalish xaritasi</span></div>
+        <div id="map"></div>
+        <div class="map-points" id="mapChips"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      SafarAI • <a href="https://t.me/Safar_ai_uzb_bot" target="_blank" rel="noopener" style="color:var(--primary);text-decoration:none;font-weight:600;">@Safar_ai_uzb_bot</a>
+    </div>
+  </footer>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            registan: {
-              50: '#EFF6FF',
-              100: '#DBEAFE',
-              200: '#BFDBFE',
-              600: '#2563EB',
-              700: '#1D4ED8',
-              800: '#1E40AF',
-              900: '#0F172A'
-            },
-            sahro: {
-              300: '#FCD34D',
-              400: '#FBBF24',
-              500: '#F59E0B',
-              600: '#D97706',
-              700: '#B45309'
-            }
+    const I18N = {
+      uz: {
+        brandSub: "O‘ZBEKISTON SAYOHAT GIDI",
+        tgBtnText: "Telegramda ochish",
+        heroBadge: "MARSHRUT • BYUDJET • OSHXONALAR • XARITA",
+        heroTitle: "O‘zbekiston bo‘ylab shaxsiy sayohat rejasini tuzing",
+        heroDesc: "Yo‘nalish, kunlar soni, kim bilan sayohat qilishingiz va UZS byudjetingizni tanlang — SafarAI kunlik reja, xarajatlar, milliy taomlar oshxonalari hamda xaritani ko‘rsatadi.",
+        formTitle: "Sayohat parametrlari",
+        lblDest: "Yo‘nalishni tanlang",
+        lblDays: "Kunlar soni",
+        dayUnit: "kun",
+        lblGroup: "Kim bilan sayohat qilasiz?",
+        solo: "Yolg‘iz",
+        friends: "Do‘stlar",
+        family: "Oila",
+        lblTravelers: "Sayohatchilar soni:",
+        lblBudget: "Byudjet (UZS so‘mda)",
+        budgetHint: "Kiritilgan byudjet asosida turar joy, ovqat va transport ulushi hisoblanadi.",
+        btnGenText: "Reja, oshxona va xaritani yangilash",
+        resTitle: "Tayyor sayohat rejasi",
+        lblStay: "Turar joy",
+        lblFood: "Ovqatlanish",
+        lblTransport: "Transport / Kirish",
+        estTotal: "Taxminiy xarajat",
+        yourBudget: "Sizning byudjetingiz",
+        withinBudget: "Byudjet doirasida (qoldiq",
+        overBudget: "Byudjetdan ortiq (farq",
+        dayLabel: "Kun",
+        foodSectionTitle: "Milliy taomlar va oshxonalar",
+        mapSectionTitle: "Yo‘nalish xaritasi",
+        dests: {
+          samarkand: {
+            name: "Samarqand",
+            center: [39.6542, 66.9597],
+            zoom: 12,
+            foods: ["Samarqand oshi", "Samarqand noni", "Qozon kabob", "Manti"],
+            restaurants: [
+              { name: "Samarkand Osh Markazi", spec: "Samarqand oshi • ~45 000–70 000 UZS", desc: "Kunduzgi osh va choy uchun qulay milliy markaz." },
+              { name: "Platan Restaurant", spec: "Milliy va Yevropa taomlari • ~80 000–140 000 UZS", desc: "Sokin hovli va oilaviy tushlik uchun mos joy." },
+              { name: "Bibixonim Choyxonasi", spec: "Kabob, shashlik, ko‘k choy • ~65 000–120 000 UZS", desc: "Tarixiy markaz yaqinida kechki ovqatlanish uchun." }
+            ],
+            points: [
+              { title: "Registon maydoni", coords: [39.6548, 66.9756], note: "Samarqandning markaziy tarixiy maydoni" },
+              { title: "Shohi Zinda", coords: [39.6626, 66.9884], note: "Maqbaralar majmuasi va qadimiy koshinlar" },
+              { title: "Gur Amir maqbarasi", coords: [39.6485, 66.9689], note: "Temuriylar me’moriy yodgorligi" }
+            ],
+            activities: [
+              "09:00 — Registon maydoni va madrasalar bilan tanishuv",
+              "12:30 — Milliy oshxonada Samarqand oshi va non tatib ko‘rish",
+              "15:30 — Shohi Zinda majmuasi va Gur Amir maqbarasi",
+              "19:00 — Kechki sayr va suvenirlar xaridi"
+            ]
+          },
+          bukhara: {
+            name: "Buxoro",
+            center: [39.7747, 64.4286],
+            zoom: 13,
+            foods: ["Buxoro oshi (Sufiy osh)", "Somsa", "Lag‘mon", "Xalisa"],
+            restaurants: [
+              { name: "Lyabi Hovuz Choyxonasi", spec: "Milliy taomlar va choy • ~55 000–110 000 UZS", desc: "Hovuz bo‘yida oilaviy va do‘stona hordiq." },
+              { name: "Minzifa", spec: "Buxoro oshi va kabob • ~70 000–130 000 UZS", desc: "Eski shahar markazida an’anaviy taomxona." },
+              { name: "Joyi Choyxona", spec: "Somsa, sho‘rva, ko‘k choy • ~45 000–85 000 UZS", desc: "Tejamkor va mazali milliy tushlik uchun." }
+            ],
+            points: [
+              { title: "Poi Kalyan", coords: [39.7764, 64.4143], note: "Minorai Kalon va Masjidi Kalon" },
+              { title: "Lyabi Hovuz", coords: [39.7734, 64.4214], note: "Tarixiy hovuz va dam olish maskani" },
+              { title: "Ark qal'asi", coords: [39.7782, 64.4119], note: "Buxoro amirlari qarorgohi" }
+            ],
+            activities: [
+              "09:00 — Poi Kalyan ansambli va Minorai Kalon",
+              "12:30 — Lyabi Hovuz atrofida milliy tushlik",
+              "15:30 — Ark qal'asi va eski shahar rastalari",
+              "19:00 — Kechki choyxona va yoritilgan ko‘chalar"
+            ]
+          },
+          khiva: {
+            name: "Xiva",
+            center: [41.3783, 60.3639],
+            zoom: 14,
+            foods: ["Shivit oshi", "Tuxum barak", "Gumma", "Xorazm balig‘i"],
+            restaurants: [
+              { name: "Terrassa Cafe / Xiva Oshxonasi", spec: "Shivit oshi va tuxum barak • ~50 000–95 000 UZS", desc: "Ichan Qal'a ichida milliy taomlar." },
+              { name: "Mirzaboshi", spec: "Xorazm taomlari • ~65 000–120 000 UZS", desc: "Qadimiy muhitda tushlik va kechki ovqat." }
+            ],
+            points: [
+              { title: "Ichan Qal'a", coords: [41.3783, 60.3606], note: "Ichki qal’a va tarixiy darvozalar" },
+              { title: "Kalta Minor", coords: [41.3774, 60.3592], note: "Xivaning eng taniqli minorasi" },
+              { title: "Tosh Hovli saroyi", coords: [41.3775, 60.3638], note: "Xon saroyi va naqshli ayvonlar" }
+            ],
+            activities: [
+              "09:00 — Ichan Qal'a darvozasi va Kalta Minor",
+              "12:30 — Shivit oshi va tuxum barak tushligi",
+              "15:30 — Tosh Hovli saroyi va qal’a devorlari",
+              "18:30 — Kechki sayr va milliy hunarmandchilik"
+            ]
+          },
+          zaamin: {
+            name: "Zomin",
+            center: [39.9606, 68.3967],
+            zoom: 11,
+            foods: ["Jizzax somsa", "Qovurdoq", "Tog‘ oshi", "Ko‘k choy"],
+            restaurants: [
+              { name: "Zomin Tog‘ Choyxonasi", spec: "Jizzax somsa va qovurdoq • ~55 000–100 000 UZS", desc: "Tog‘ havosida to‘yimli tushlik." },
+              { name: "Archazor Oshxonasi", spec: "Milliy taomlar • ~60 000–115 000 UZS", desc: "Tabiat qo‘ynida oilaviy dam olish." }
+            ],
+            points: [
+              { title: "Zomin milliy bog‘i", coords: [39.6225, 68.4264], note: "Tog‘ va archazor tabiat hududi" },
+              { title: "Zomin shahar markazi", coords: [39.9606, 68.3967], note: "Yo‘nalish boshlanish nuqtasi" }
+            ],
+            activities: [
+              "08:30 — Zomin tog‘lari va archazor tomon yo‘l",
+              "11:30 — Tabiat manzaralari va piyoda sayr",
+              "13:30 — Jizzax somsa va milliy tushlik",
+              "16:00 — Dam olish va qaytish tayyorgarligi"
+            ]
+          },
+          combo: {
+            name: "Samarqand + Buxoro",
+            center: [39.7145, 65.6941],
+            zoom: 8,
+            foods: ["Samarqand oshi", "Buxoro oshi", "Somsa", "Non va choy"],
+            restaurants: [
+              { name: "Samarkand Osh Markazi", spec: "Samarqand oshi • ~45 000–70 000 UZS", desc: "Samarqand bosqichi uchun tushlik nuqtasi." },
+              { name: "Lyabi Hovuz Choyxonasi", spec: "Buxoro taomlari • ~55 000–110 000 UZS", desc: "Buxoro bosqichi uchun qulay oshxona." }
+            ],
+            points: [
+              { title: "Samarqand", coords: [39.6542, 66.9597], note: "1-shahar: Registon va Shohi Zinda" },
+              { title: "Buxoro", coords: [39.7747, 64.4286], note: "2-shahar: Poi Kalyan va Lyabi Hovuz" }
+            ],
+            activities: [
+              "08:30 — Tarixiy obidalar va muzeylar marshruti",
+              "12:30 — Mahalliy oshxonalarda milliy tushlik",
+              "15:30 — Hunarmandchilik rastalari va sayr",
+              "19:00 — Shaharlararo harakat va kechki reja"
+            ]
+          }
+        }
+      },
+      ru: {
+        brandSub: "ГИД ПО УЗБЕКИСТАНУ",
+        tgBtnText: "Открыть в Telegram",
+        heroBadge: "МАРШРУТ • БЮДЖЕТ • КУХНЯ • КАРТА",
+        heroTitle: "Составьте маршрут по Узбекистану под свой бюджет",
+        heroDesc: "Выберите направление, дни, состав поездки и бюджет в UZS — SafarAI покажет план, расходы, национальные заведения и карту.",
+        formTitle: "Параметры поездки",
+        lblDest: "Выберите направление",
+        lblDays: "Количество дней",
+        dayUnit: "дн.",
+        lblGroup: "С кем вы едете?",
+        solo: "Один",
+        friends: "Друзья",
+        family: "Семья",
+        lblTravelers: "Количество путешественников:",
+        lblBudget: "Бюджет (в сумах UZS)",
+        budgetHint: "Расходы на жильё, питание и транспорт рассчитываются с учётом вашего бюджета.",
+        btnGenText: "Обновить план, кухню и карту",
+        resTitle: "Готовый план поездки",
+        lblStay: "Жильё",
+        lblFood: "Питание",
+        lblTransport: "Транспорт / Вход",
+        estTotal: "Примерные расходы",
+        yourBudget: "Ваш бюджет",
+        withinBudget: "В рамках бюджета (остаток",
+        overBudget: "Выше бюджета (разница",
+        dayLabel: "День",
+        foodSectionTitle: "Национальные блюда и заведения",
+        mapSectionTitle: "Карта маршрута",
+        dests: {
+          samarkand: {
+            name: "Самарканд",
+            center: [39.6542, 66.9597],
+            zoom: 12,
+            foods: ["Самаркандский плов", "Лепёшка", "Казан-кабоб", "Манты"],
+            restaurants: [
+              { name: "Samarkand Osh Markazi", spec: "Плов • ~45 000–70 000 UZS", desc: "Популярное место для обеда с пловом." },
+              { name: "Platan Restaurant", spec: "Национальная и европейская кухня • ~80 000–140 000 UZS", desc: "Уютный двор для семьи и друзей." },
+              { name: "Bibixonim Choyxonasi", spec: "Шашлык, кабоб, чай • ~65 000–120 000 UZS", desc: "Подходит для вечернего ужина." }
+            ],
+            points: [
+              { title: "Площадь Регистан", coords: [39.6548, 66.9756], note: "Главный исторический ансамбль" },
+              { title: "Шахи-Зинда", coords: [39.6626, 66.9884], note: "Комплекс мавзолеев" },
+              { title: "Мавзолей Гур-Эмир", coords: [39.6485, 66.9689], note: "Усыпальница Тимуридов" }
+            ],
+            activities: [
+              "09:00 — Площадь Регистан и медресе",
+              "12:30 — Обед с самаркандским пловом и лепёшкой",
+              "15:30 — Ансамбль Шахи-Зинда и Гур-Эмир",
+              "19:00 — Вечерняя прогулка и сувениры"
+            ]
+          },
+          bukhara: {
+            name: "Бухара",
+            center: [39.7747, 64.4286],
+            zoom: 13,
+            foods: ["Бухарский плов", "Самса", "Лагман", "Халиса"],
+            restaurants: [
+              { name: "Lyabi Hovuz Choyxonasi", spec: "Национальная кухня и чай • ~55 000–110 000 UZS", desc: "Отдых у исторического пруда." },
+              { name: "Minzifa", spec: "Плов и кабоб • ~70 000–130 000 UZS", desc: "Заведение в старом городе." }
+            ],
+            points: [
+              { title: "Пои-Калян", coords: [39.7764, 64.4143], note: "Минарет и мечеть Калян" },
+              { title: "Ляби-Хауз", coords: [39.7734, 64.4214], note: "Центральный сквер и пруд" },
+              { title: "Крепость Арк", coords: [39.7782, 64.4119], note: "Древняя цитадель" }
+            ],
+            activities: [
+              "09:00 — Ансамбль Пои-Калян и минарет",
+              "12:30 — Обед у комплекса Ляби-Хауз",
+              "15:30 — Крепость Арк и старый город",
+              "19:00 — Чайхана и вечерняя Бухара"
+            ]
+          },
+          khiva: {
+            name: "Хива",
+            center: [41.3783, 60.3639],
+            zoom: 14,
+            foods: ["Шивит оши", "Тухум барак", "Гумма", "Хорезмская рыба"],
+            restaurants: [
+              { name: "Terrassa Cafe / Xiva Oshxonasi", spec: "Шивит оши и тухум барак • ~50 000–95 000 UZS", desc: "Блюда Хорезма внутри Ичан-Калы." },
+              { name: "Mirzaboshi", spec: "Национальная кухня • ~65 000–120 000 UZS", desc: "Уютный обед или ужин." }
+            ],
+            points: [
+              { title: "Ичан-Кала", coords: [41.3783, 60.3606], note: "Внутренний город" },
+              { title: "Калта-Минор", coords: [41.3774, 60.3592], note: "Символ Хивы" },
+              { title: "Таш-Хаули", coords: [41.3775, 60.3638], note: "Дворец хана" }
+            ],
+            activities: [
+              "09:00 — Ичан-Кала и Калта-Минор",
+              "12:30 — Обед с шивит оши и тухум барак",
+              "15:30 — Дворец Таш-Хаули и стены крепости",
+              "18:30 — Вечерняя прогулка по старому городу"
+            ]
+          },
+          zaamin: {
+            name: "Заамин",
+            center: [39.9606, 68.3967],
+            zoom: 11,
+            foods: ["Джизакская самса", "Ковурдок", "Горный плов", "Зелёный чай"],
+            restaurants: [
+              { name: "Zomin Tog‘ Choyxonasi", spec: "Самса и ковурдок • ~55 000–100 000 UZS", desc: "Сытный обед в горной зоне." },
+              { name: "Archazor Oshxonasi", spec: "Национальная кухня • ~60 000–115 000 UZS", desc: "Семейный отдых на природе." }
+            ],
+            points: [
+              { title: "Зааминский парк", coords: [39.6225, 68.4264], note: "Горы и арчовый лес" },
+              { title: "Центр Заамина", coords: [39.9606, 68.3967], note: "Точка старта" }
+            ],
+            activities: [
+              "08:30 — Выезд в горы и арчовый лес",
+              "11:30 — Прогулка на свежем воздухе",
+              "13:30 — Обед с джизакской самсой",
+              "16:00 — Отдых и возвращение"
+            ]
+          },
+          combo: {
+            name: "Самарканд + Бухара",
+            center: [39.7145, 65.6941],
+            zoom: 8,
+            foods: ["Самаркандский плов", "Бухарский плов", "Самса", "Чай"],
+            restaurants: [
+              { name: "Samarkand Osh Markazi", spec: "Самаркандский плов • ~45 000–70 000 UZS", desc: "Остановка в Самарканде." },
+              { name: "Lyabi Hovuz Choyxonasi", spec: "Кухня Бухары • ~55 000–110 000 UZS", desc: "Остановка в Бухаре." }
+            ],
+            points: [
+              { title: "Самарканд", coords: [39.6542, 66.9597], note: "Город 1: Регистан и Шахи-Зинда" },
+              { title: "Бухара", coords: [39.7747, 64.4286], note: "Город 2: Пои-Калян и Ляби-Хауз" }
+            ],
+            activities: [
+              "08:30 — Исторические памятники и музеи",
+              "12:30 — Национальный обед",
+              "15:30 — Ремесленные ряды",
+              "19:00 — Переезд между городами и вечерний план"
+            ]
+          }
+        }
+      },
+                  en: {
+        brandSub: "UZBEKISTAN TRAVEL GUIDE",
+        tgBtnText: "Open in Telegram",
+        heroBadge: "ITINERARY • BUDGET • EATERIES • MAP",
+        heroTitle: "Plan your Uzbekistan trip around your exact budget",
+        heroDesc: "Pick a destination, days, group type, and UZS budget — SafarAI shows a daily plan, costs, local eateries, and an interactive map.",
+        formTitle: "Trip parameters",
+        lblDest: "Choose destination",
+        lblDays: "Number of days",
+        dayUnit: "days",
+        lblGroup: "Who are you traveling with?",
+        solo: "Solo",
+        friends: "Friends",
+        family: "Family",
+        lblTravelers: "Number of travelers:",
+        lblBudget: "Budget (in UZS)",
+        budgetHint: "Stay, food, and transport/entry estimates adapt to your group size and UZS budget.",
+        btnGenText: "Update plan, eateries & map",
+        resTitle: "Generated travel plan",
+        lblStay: "Accommodation",
+        lblFood: "Food",
+        lblTransport: "Transport / Entry",
+        estTotal: "Estimated total",
+        yourBudget: "Your budget",
+        withinBudget: "Within budget (remaining",
+        overBudget: "Over budget (difference",
+        dayLabel: "Day",
+        foodSectionTitle: "Local dishes & eateries",
+        mapSectionTitle: "Route map",
+        dests: {
+          samarkand: {
+            name: "Samarkand",
+            center: [39.6542, 66.9597],
+            zoom: 12,
+            foods: ["Samarkand plov", "Samarkand bread", "Qozon kabob", "Manti"],
+            restaurants: [
+              { name: "Samarkand Osh Markazi", spec: "Plov • ~45,000–70,000 UZS", desc: "Popular spot for traditional midday plov." },
+              { name: "Platan Restaurant", spec: "Local & international • ~80,000–140,000 UZS", desc: "Shaded courtyard suitable for families." },
+              { name: "Bibixonim Choyxonasi", spec: "Kebabs & green tea • ~65,000–120,000 UZS", desc: "Great option for an evening meal." }
+            ],
+            points: [
+              { title: "Registan Square", coords: [39.6548, 66.9756], note: "Iconic historic square" },
+              { title: "Shah-i-Zinda", coords: [39.6626, 66.9884], note: "Avenue of mausoleums" },
+              { title: "Gur-e-Amir", coords: [39.6485, 66.9689], note: "Timurid mausoleum" }
+            ],
+            activities: [
+              "09:00 — Registan Square and madrasahs",
+              "12:30 — Lunch with Samarkand plov and bread",
+              "15:30 — Shah-i-Zinda and Gur-e-Amir",
+              "19:00 — Evening walk and local crafts"
+            ]
+          },
+          bukhara: {
+            name: "Bukhara",
+            center: [39.7747, 64.4286],
+            zoom: 13,
+            foods: ["Bukhara plov", "Samsa", "Lagman", "Halisa"],
+            restaurants: [
+              { name: "Lyabi Hovuz Choyxonasi", spec: "Local dishes & tea • ~55,000–110,000 UZS", desc: "Relaxing spot beside the historic pond." },
+              { name: "Minzifa", spec: "Plov & kebabs • ~70,000–130,000 UZS", desc: "Traditional dining in the old city." }
+            ],
+            points: [
+              { title: "Poi Kalyan", coords: [39.7764, 64.4143], note: "Kalyan Minaret and mosque" },
+              { title: "Lyabi-Hauz", coords: [39.7734, 64.4214], note: "Historic pond and square" },
+              { title: "Ark Fortress", coords: [39.7782, 64.4119], note: "Ancient royal fortress" }
+            ],
+            activities: [
+              "09:00 — Poi Kalyan complex and minaret",
+              "12:30 — Lunch around Lyabi-Hauz",
+              "15:30 — Ark Fortress and old town lanes",
+              "19:00 — Teahouse and evening stroll"
+            ]
+          },
+          khiva: {
+            name: "Khiva",
+            center: [41.3783, 60.3639],
+            zoom: 14,
+            foods: ["Shivit oshi", "Tuxum barak", "Gumma", "Khorezm fish"],
+            restaurants: [
+              { name: "Terrassa Cafe / Xiva Oshxonasi", spec: "Shivit oshi & tuxum barak • ~50,000–95,000 UZS", desc: "Khorezm specialties inside Itchan Kala." },
+              { name: "Mirzaboshi", spec: "Local specialties • ~65,000–120,000 UZS", desc: "Comfortable lunch or dinner spot." }
+            ],
+            points: [
+              { title: "Itchan Kala", coords: [41.3783, 60.3606], note: "Walled inner town" },
+              { title: "Kalta Minor", coords: [41.3774, 60.3592], note: "Turquoise minaret landmark" },
+              { title: "Tash Hauli Palace", coords: [41.3775, 60.3638], note: "Historic khan palace" }
+            ],
+            activities: [
+              "09:00 — Itchan Kala and Kalta Minor",
+              "12:30 — Shivit oshi and tuxum barak lunch",
+              "15:30 — Tash Hauli Palace and fortress walls",
+              "18:30 — Evening walk and crafts"
+            ]
+          },
+          zaamin: {
+            name: "Zaamin",
+            center: [39.9606, 68.3967],
+            zoom: 11,
+            foods: ["Jizzakh samsa", "Qovurdoq", "Mountain plov", "Green tea"],
+            restaurants: [
+              { name: "Zomin Tog‘ Choyxonasi", spec: "Samsa & qovurdoq • ~55,000–100,000 UZS", desc: "Hearty lunch in mountain air." },
+              { name: "Archazor Oshxonasi", spec: "Local dishes • ~60,000–115,000 UZS", desc: "Family-friendly nature spot." }
+            ],
+            points: [
+              { title: "Zaamin National Park", coords: [39.6225, 68.4264], note: "Mountains and juniper forest" },
+              { title: "Zaamin Town", coords: [39.9606, 68.3967], note: "Starting point" }
+            ],
+            activities: [
+              "08:30 — Head to Zaamin mountains and juniper forest",
+              "11:30 — Fresh air walk and viewpoints",
+              "13:30 — Lunch with Jizzakh samsa",
+              "16:00 — Rest and return"
+            ]
+          },
+          combo: {
+            name: "Samarkand + Bukhara",
+            center: [39.7145, 65.6941],
+            zoom: 8,
+            foods: ["Samarkand plov", "Bukhara plov", "Samsa", "Tea"],
+            restaurants: [
+              { name: "Samarkand Osh Markazi", spec: "Samarkand plov • ~45,000–70,000 UZS", desc: "Samarkand stop." },
+              { name: "Lyabi Hovuz Choyxonasi", spec: "Bukhara dishes • ~55,000–110,000 UZS", desc: "Bukhara stop." }
+            ],
+            points: [
+              { title: "Samarkand", coords: [39.6542, 66.9597], note: "Stop 1: Registan & Shah-i-Zinda" },
+              { title: "Bukhara", coords: [39.7747, 64.4286], note: "Stop 2: Poi Kalyan & Lyabi-Hauz" }
+            ],
+            activities: [
+              "08:30 — Historic monuments and museums",
+              "12:30 — Traditional lunch",
+              "15:30 — Craft workshops",
+              "19:00 — Intercity travel and evening plan"
+            ]
           }
         }
       }
     };
-  </script>
-  <style>
-    /* Self-contained geometric motif with zero external image/font dependencies */
-    .samarkand-grid {
-      background-color: #F8FAFC;
-      background-image:
-        radial-gradient(rgba(29, 78, 216, 0.08) 1.5px, transparent 1.5px),
-        radial-gradient(rgba(217, 119, 6, 0.08) 1.5px, #F8FAFC 1.5px);
-      background-size: 32px 32px;
-      background-position: 0 0, 16px 16px;
+
+    const BASE_PER_PERSON_DAY = {
+      samarkand: 380000,
+      bukhara: 350000,
+      khiva: 360000,
+      zaamin: 340000,
+      combo: 440000
+    };
+
+    let state = {
+      lang: "uz",
+      dest: "samarkand",
+      days: 2,
+      group: "solo",
+      travelers: 1,
+      budget: 1800000
+    };
+
+    let map = null;
+    let markersLayer = null;
+
+    function initMap() {
+      if (typeof L === "undefined") return;
+      map = L.map("map").setView([39.6542, 66.9597], 12);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "&copy; OpenStreetMap"
+      }).addTo(map);
+      markersLayer = L.layerGroup().addTo(map);
     }
 
-    .card-elevated {
-      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -2px rgba(15, 23, 42, 0.04);
-    }
-
-    .choice-pill {
-      transition: all 0.16s ease;
-    }
-
-    .choice-pill[aria-pressed="true"] {
-      background-color: #1D4ED8;
-      color: #FFFFFF;
-      border-color: #1D4ED8;
-      box-shadow: 0 6px 14px -3px rgba(29, 78, 216, 0.35);
-    }
-
-    .choice-pill[aria-pressed="false"] {
-      background-color: #FFFFFF;
-      color: #1E293B;
-      border-color: #CBD5E1;
-    }
-
-    .choice-pill[aria-pressed="false"]:hover {
-      border-color: #1D4ED8;
-      color: #1D4ED8;
-    }
-  </style>
-</head>
-<body class="samarkand-grid text-slate-900 antialiased selection:bg-registan-700 selection:text-white overflow-x-hidden">
-
-  <!-- 1. TOP NAVIGATION -->
-  <header class="sticky top-0 z-40 bg-registan-900/95 backdrop-blur border-b border-slate-800 text-white">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex items-center justify-between h-16 sm:h-20 gap-3">
-        <!-- SafarAI Brand Badge -->
-        <a href="#" class="flex items-center gap-3 shrink-0 group">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-registan-700 to-sahro-600 flex items-center justify-center text-white font-extrabold shadow-md">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-              <circle cx="12" cy="12" r="9"></circle>
-              <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
-            </svg>
-          </div>
-          <div>
-            <div class="flex items-center gap-2">
-              <span class="text-lg sm:text-xl font-extrabold tracking-tight text-white">
-                Safar<span class="text-sahro-400">AI</span>
-              </span>
-              <span class="hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-sahro-600/20 text-sahro-300 border border-sahro-500/40">
-                UZ Demo
-              </span>
-            </div>
-            <p class="text-[11px] text-slate-400 leading-none mt-0.5">Aqlli sayohat gidi</p>
-          </div>
-        </a>
-
-        <!-- Desktop Navigation -->
-        <nav class="hidden md:flex items-center gap-7 text-sm font-semibold text-slate-300" aria-label="Asosiy menyu">
-          <a href="#simulyator" class="hover:text-sahro-400 transition-colors">Reja Tuzish</a>
-          <a href="#pitch" class="hover:text-sahro-400 transition-colors">Muammo va Yechim</a>
-          <a href="#qiymat" class="hover:text-sahro-400 transition-colors">Qiymat</a>
-          <a href="#biznes-model" class="hover:text-sahro-400 transition-colors">Biznes Model</a>
-        </nav>
-
-        <!-- Direct Telegram CTA & Mobile Menu Toggle -->
-        <div class="flex items-center gap-2.5 shrink-0">
-          <a
-            href="https://t.me/Safar_ai_uzb_bot"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex items-center gap-2 bg-sahro-600 hover:bg-sahro-500 text-white text-xs sm:text-sm font-bold px-3.5 sm:px-5 py-2.5 rounded-xl shadow-md transition-colors"
-          >
-            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M21.94 2.94a1.5 1.5 0 0 0-1.6-.24L2.6 9.82a1.5 1.5 0 0 0 .1 2.82l4.46 1.48 1.72 5.47a1.5 1.5 0 0 0 2.55.58l2.53-2.66 4.65 3.43a1.5 1.5 0 0 0 2.36-.9L23 4.38a1.5 1.5 0 0 0-1.06-1.44zM9.2 13.4l8.8-6.4-6.95 7.9-.28 3.24-1.57-4.74z"/>
-            </svg>
-            <span>Telegramda ochish</span>
-          </a>
-
-          <button
-            id="mobileMenuToggle"
-            type="button"
-            aria-expanded="false"
-            aria-controls="mobileNavDrawer"
-            aria-label="Mobil menyuni ochish"
-            class="md:hidden w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 text-white flex items-center justify-center border border-slate-700 transition-colors"
-          >
-            <svg id="menuIconOpen" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-              <line x1="3" y1="6" x2="21" y2="6"></line>
-              <line x1="3" y1="12" x2="21" y2="12"></line>
-              <line x1="3" y1="18" x2="21" y2="18"></line>
-            </svg>
-            <svg id="menuIconClose" class="w-5 h-5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-              <line x1="18" y1="6" x2="6" y2="18"></line>
-              <line x1="6" y1="6" x2="18" y2="18"></line>
-            </svg>
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Mobile Navigation Drawer -->
-    <div id="mobileNavDrawer" class="hidden md:hidden bg-registan-900 border-t border-slate-800 px-4 py-4 space-y-2">
-      <a href="#simulyator" class="mobile-nav-link block px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-200 hover:bg-slate-800">Reja Tuzish</a>
-      <a href="#pitch" class="mobile-nav-link block px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-200 hover:bg-slate-800">Muammo va Yechim</a>
-      <a href="#qiymat" class="mobile-nav-link block px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-200 hover:bg-slate-800">Qiymat</a>
-      <a href="#biznes-model" class="mobile-nav-link block px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-200 hover:bg-slate-800">Biznes Model</a>
-      <a
-        href="https://t.me/Safar_ai_uzb_bot"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="mobile-nav-link block text-center px-4 py-3 rounded-xl text-sm font-bold bg-sahro-600 text-white mt-2"
-      >
-        Botda davom etish (@Safar_ai_uzb_bot)
-      </a>
-    </div>
-  </header>
-
-  <!-- 2. HERO SECTION -->
-  <section class="pt-10 pb-14 sm:pt-16 sm:pb-20">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="bg-registan-900 text-white rounded-3xl p-6 sm:p-10 lg:p-12 card-elevated border border-slate-800 relative overflow-hidden">
-        <!-- Subtle Registan & Desert Gold Accent Bar -->
-        <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-registan-700 via-sahro-500 to-registan-700"></div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-          <div class="lg:col-span-7 space-y-5">
-            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-registan-700/30 border border-registan-600/50 text-sahro-300 text-xs sm:text-sm font-semibold">
-              <span>O‘zbekiston Turizmi uchun AI Yordamchi</span>
-              <span>•</span>
-              <span>Telegram Mini App Hamrohi</span>
-            </div>
-
-            <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight text-white">
-              O‘zbekiston bo‘ylab sayohatni <span class="text-sahro-400">daqiqalar ichida</span> aniq rejalashtiring
-            </h1>
-
-            <p class="text-sm sm:text-lg text-slate-300 leading-relaxed max-w-2xl">
-              <strong>SafarAI</strong> — Zomin, Samarqand, Buxoro, Xiva va Toshkent–Chorvoq yo‘nalishlari bo‘yicha shaxsiy kunlik marshrut, milliy taom tavsiyalari hamda real <strong>so‘m (UZS)</strong> byudjetini hisoblab beruvchi sun’iy intellekt platformasi.
-            </p>
-
-            <div class="flex flex-col sm:flex-row gap-3.5 pt-2">
-              <a
-                href="#simulyator"
-                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-registan-700 hover:bg-registan-600 text-white font-bold px-6 py-3.5 rounded-2xl shadow-lg transition-colors"
-              >
-                <span>Interaktiv Reja Tuzish</span>
-                <span aria-hidden="true">↓</span>
-              </a>
-              <a
-                href="https://t.me/Safar_ai_uzb_bot"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-sahro-600 hover:bg-sahro-500 text-white font-bold px-6 py-3.5 rounded-2xl shadow-lg transition-colors"
-              >
-                <span>Telegramda ochish (@Safar_ai_uzb_bot)</span>
-              </a>
-            </div>
-          </div>
-
-          <!-- Quick Demo Snapshot Card -->
-          <div class="lg:col-span-5">
-            <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-5 sm:p-6 space-y-4">
-              <div class="flex items-center justify-between border-b border-slate-700 pb-3">
-                <div>
-                  <p class="text-xs uppercase tracking-wider text-sahro-400 font-bold">Namuna Marshrut</p>
-                  <h2 class="text-base sm:text-lg font-bold text-white mt-0.5">Samarqand + Zomin (3 kun)</h2>
-                </div>
-                <span class="px-3 py-1 rounded-full text-xs font-bold bg-registan-700 text-white">Standart</span>
-              </div>
-
-              <ul class="space-y-2.5 text-xs sm:text-sm text-slate-200">
-                <li class="flex items-start gap-2.5">
-                  <span class="w-5 h-5 rounded-md bg-sahro-600/20 text-sahro-400 font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
-                  <span><strong>1-kun:</strong> Registon maydoni, Shohi Zinda va Siyob bozori</span>
-                </li>
-                <li class="flex items-start gap-2.5">
-                  <span class="w-5 h-5 rounded-md bg-sahro-600/20 text-sahro-400 font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
-                  <span><strong>2-kun:</strong> Go‘ri Amir, Konigil qog‘oz ustaxonasi va milliy osh</span>
-                </li>
-                <li class="flex items-start gap-2.5">
-                  <span class="w-5 h-5 rounded-md bg-sahro-600/20 text-sahro-400 font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
-                  <span><strong>3-kun:</strong> Zomin archazorlari, osma ko‘prik va tandir go‘sht</span>
-                </li>
-              </ul>
-
-              <div class="pt-3 border-t border-slate-700 flex items-center justify-between">
-                <div>
-                  <p class="text-xs text-slate-400">Taxminiy byudjet</p>
-                  <p class="text-lg sm:text-xl font-extrabold text-sahro-400">1 560 000 UZS</p>
-                </div>
-                <a
-                  href="https://t.me/Safar_ai_uzb_bot"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="text-xs font-bold px-3.5 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white transition-colors"
-                >
-                  Botda ko‘rish →
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 3. INTERACTIVE AI TRIP SIMULATOR -->
-  <section id="simulyator" class="py-12 sm:py-16">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="max-w-3xl mb-8 sm:mb-10">
-        <span class="inline-block text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-registan-100 text-registan-800 border border-registan-200">
-          Interaktiv AI Simulyator
-        </span>
-        <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-3">
-          Shaxsiy Sayohat Rejasini Tuzing
-        </h2>
-        <p class="text-sm sm:text-base text-slate-600 mt-2">
-          Parametrlarni tanlang va <strong>“Reja tuzish”</strong> tugmasini bosing — tizim kunlik marshrut, UZS xarajatlar taqsimoti va AI gid savol-javobini darhol ko‘rsatadi.
-        </p>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-        <!-- Left Controls Card -->
-        <div class="lg:col-span-5 bg-white rounded-3xl p-5 sm:p-7 border border-slate-200 card-elevated space-y-6">
-          <!-- 1. Yo'nalish -->
-          <div>
-            <label for="directionSelect" class="block text-sm font-bold text-slate-900 mb-2">
-              1. Yo‘nalish
-            </label>
-            <select
-              id="directionSelect"
-              class="w-full rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm sm:text-base font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-registan-700 focus:border-registan-700"
-            >
-              <option value="Zomin">Zomin</option>
-              <option value="Samarqand">Samarqand</option>
-              <option value="Buxoro">Buxoro</option>
-              <option value="Xiva">Xiva</option>
-              <option value="Toshkent & Chorvoq">Toshkent &amp; Chorvoq</option>
-              <option value="Kombo marshrut" selected>Kombo marshrut</option>
-            </select>
-          </div>
-
-          <!-- 2. Kunlar soni -->
-          <div>
-            <span class="block text-sm font-bold text-slate-900 mb-2">2. Kunlar soni</span>
-            <div id="daysSelector" class="grid grid-cols-4 gap-2" role="group" aria-label="Kunlar soni">
-              <button type="button" data-days="1" aria-pressed="false" class="choice-pill day-option py-2.5 px-2 rounded-xl border text-xs sm:text-sm font-bold cursor-pointer">1 kun</button>
-              <button type="button" data-days="2" aria-pressed="false" class="choice-pill day-option py-2.5 px-2 rounded-xl border text-xs sm:text-sm font-bold cursor-pointer">2 kun</button>
-              <button type="button" data-days="3" aria-pressed="true" class="choice-pill day-option py-2.5 px-2 rounded-xl border text-xs sm:text-sm font-bold cursor-pointer">3 kun</button>
-              <button type="button" data-days="5" aria-pressed="false" class="choice-pill day-option py-2.5 px-2 rounded-xl border text-xs sm:text-sm font-bold cursor-pointer">5 kun</button>
-            </div>
-          </div>
-
-          <!-- 3. Byudjet darajasi -->
-          <div>
-            <span class="block text-sm font-bold text-slate-900 mb-2">3. Byudjet darajasi</span>
-            <div id="budgetSelector" class="grid grid-cols-3 gap-2" role="group" aria-label="Byudjet darajasi">
-              <button type="button" data-budget="Ekonom" aria-pressed="false" class="choice-pill budget-option py-2.5 px-2 rounded-xl border text-xs sm:text-sm font-bold cursor-pointer">Ekonom</button>
-              <button type="button" data-budget="Standart" aria-pressed="true" class="choice-pill budget-option py-2.5 px-2 rounded-xl border text-xs sm:text-sm font-bold cursor-pointer">Standart</button>
-              <button type="button" data-budget="Komfort" aria-pressed="false" class="choice-pill budget-option py-2.5 px-2 rounded-xl border text-xs sm:text-sm font-bold cursor-pointer">Komfort</button>
-            </div>
-          </div>
-
-          <!-- 4. Sayohat turi -->
-          <div>
-            <label for="tripTypeSelect" class="block text-sm font-bold text-slate-900 mb-2">
-              4. Sayohat turi
-            </label>
-            <select
-              id="tripTypeSelect"
-              class="w-full rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm sm:text-base font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-registan-700 focus:border-registan-700"
-            >
-              <option value="Oilaviy va qulay sayohat" selected>Oilaviy va qulay sayohat</option>
-              <option value="Tarix va madaniyat">Tarix va madaniyat</option>
-              <option value="Ekoturizm va faol hordiq">Ekoturizm va faol hordiq</option>
-              <option value="Gastronomik tur">Gastronomik tur</option>
-            </select>
-          </div>
-
-          <!-- Primary Action Button -->
-          <button
-            id="generatePlanBtn"
-            type="button"
-            class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-registan-700 to-registan-800 hover:from-registan-800 hover:to-registan-900 text-white font-extrabold text-sm sm:text-base shadow-lg transition-all active:scale-[0.99] cursor-pointer flex items-center justify-center gap-2"
-          >
-            <span>Reja tuzish</span>
-            <span class="px-2 py-0.5 text-[11px] rounded-md bg-sahro-600 text-white font-bold">AI</span>
-          </button>
-
-          <p id="statusFeedback" class="text-xs text-slate-500 text-center min-h-[1rem]">
-            Tayyor: parametrlarni o‘zgartirib “Reja tuzish” tugmasini bosing.
-          </p>
-        </div>
-
-        <!-- Right Output Card -->
-        <div class="lg:col-span-7 bg-white rounded-3xl p-5 sm:p-7 border border-slate-200 card-elevated space-y-6">
-          <div id="planOutput" aria-live="polite" class="space-y-5">
-            <!-- Dynamically rendered by pure vanilla JS -->
-          </div>
-
-          <!-- Interactive AI Guide Follow-up Box -->
-          <div class="pt-5 border-t border-slate-200 space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <label for="guideQuestionInput" class="text-sm font-extrabold text-slate-900">
-                AI Gidga savol bering
-              </label>
-              <span class="text-[11px] font-semibold text-sahro-700 bg-sahro-400/20 px-2.5 py-0.5 rounded-full">
-                Tezkor javob
-              </span>
-            </div>
-
-            <!-- Quick Question Chips -->
-            <div class="flex flex-wrap gap-2">
-              <button type="button" data-sample-q="Poyezd yoki transport xarajatlari qanday?" class="quick-q-btn text-xs font-semibold px-3 py-1.5 rounded-full bg-slate-100 hover:bg-registan-100 text-slate-700 hover:text-registan-800 transition-colors cursor-pointer">
-                Transport xarajatlari?
-              </button>
-              <button type="button" data-sample-q="Bolalar bilan borsak qulaymi?" class="quick-q-btn text-xs font-semibold px-3 py-1.5 rounded-full bg-slate-100 hover:bg-registan-100 text-slate-700 hover:text-registan-800 transition-colors cursor-pointer">
-                Bolalar bilan qulaymi?
-              </button>
-              <button type="button" data-sample-q="Qaysi milliy taomlarni tatib ko‘rish kerak?" class="quick-q-btn text-xs font-semibold px-3 py-1.5 rounded-full bg-slate-100 hover:bg-registan-100 text-slate-700 hover:text-registan-800 transition-colors cursor-pointer">
-                Milliy taomlar?
-              </button>
-            </div>
-
-            <div class="flex flex-col sm:flex-row gap-2.5">
-              <input
-                id="guideQuestionInput"
-                type="text"
-                placeholder="Masalan: Samarqandda qaysi mehmonxona yoki taom qulay?"
-                class="flex-1 rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-registan-700"
-              />
-              <button
-                id="askGuideBtn"
-                type="button"
-                class="rounded-xl bg-sahro-600 hover:bg-sahro-500 text-white font-bold text-sm px-5 py-3 transition-colors shrink-0 cursor-pointer"
-              >
-                Javob olish
-              </button>
-            </div>
-
-            <div id="guideAnswerBox" class="rounded-2xl bg-registan-50 border border-registan-200 p-4 text-xs sm:text-sm text-slate-800 leading-relaxed">
-              <strong class="text-registan-800">SafarAI Gid:</strong> Tanlangan marshrut bo‘yicha transport, oilaviy qulaylik yoki milliy taomlar haqida savol bering — shu yerning o‘zida javob beraman.
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 4. PITCH SECTIONS: MUAMMO, YECHIM, QIYMAT, BIZNES MODEL -->
-  <section id="pitch" class="py-12 sm:py-16 bg-white border-t border-slate-200">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-
-      <!-- Muammo & Yechim -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
-        <div class="rounded-3xl p-6 sm:p-8 bg-slate-50 border border-slate-200">
-          <span class="inline-block text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-sahro-400/25 text-sahro-700">
-            Muammo
-          </span>
-          <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-3 mb-3">
-            Sayohatni rejalashtirishda vaqt va aniqlik yetishmaydi
-          </h3>
-          <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
-            Sayohatchilar O‘zbekiston bo‘ylab marshrut tuzishda o‘nlab manbalarni titkilaydi, kunlik UZS xarajatni aniq hisoblay olmaydi. Umumiy AI vositalari esa mahalliy sharoit, masofalar va milliy o‘ziga xoslikni ko‘pincha noaniq beradi.
-          </p>
-        </div>
-
-        <div class="rounded-3xl p-6 sm:p-8 bg-registan-900 text-white border border-slate-800">
-          <span class="inline-block text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-registan-700 text-sahro-300">
-            Yechim
-          </span>
-          <h3 class="text-xl sm:text-2xl font-extrabold text-white mt-3 mb-3">
-            SafarAI — tezkor marshrut va byudjet kalkulyatori
-          </h3>
-          <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
-            SafarAI foydalanuvchi tanlagan yo‘nalish, kunlar soni, byudjet darajasi va sayohat turiga qarab soniyalarda tayyor kunlik reja, transport/turar joy/ovqat/chipta xarajatlarini va Telegram Mini App qulayligini taqdim etadi.
-          </p>
-        </div>
-      </div>
-
-      <!-- Qiymat (Value Proposition) -->
-      <div id="qiymat" class="pt-2">
-        <div class="mb-6">
-          <span class="inline-block text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-registan-100 text-registan-800">
-            Qiymat
-          </span>
-          <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">
-            Nega sayohatchilar va hakamlar SafarAI’ni tanlaydi?
-          </h3>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
-          <div class="rounded-2xl p-6 bg-slate-50 border border-slate-200">
-            <p class="text-2xl font-extrabold text-registan-700">10x tezroq</p>
-            <h4 class="font-bold text-slate-900 mt-1">Tayyor kunlik reja</h4>
-            <p class="text-sm text-slate-600 mt-1.5">Soatlab qidirish o‘rniga bir bosishda tartibli marshrut va tavsiyalar.</p>
-          </div>
-
-          <div class="rounded-2xl p-6 bg-slate-50 border border-slate-200">
-            <p class="text-2xl font-extrabold text-sahro-600">Shaffof UZS</p>
-            <h4 class="font-bold text-slate-900 mt-1">Aniq byudjet taqsimoti</h4>
-            <p class="text-sm text-slate-600 mt-1.5">Transport, mehmonxona, ovqatlanish va kirish chiptalari bo‘yicha hisob-kitob.</p>
-          </div>
-
-          <div class="rounded-2xl p-6 bg-slate-50 border border-slate-200">
-            <p class="text-2xl font-extrabold text-registan-700">Telegram Native</p>
-            <h4 class="font-bold text-slate-900 mt-1">Qo‘shimcha ilovasiz kirish</h4>
-            <p class="text-sm text-slate-600 mt-1.5">O‘zbekiston foydalanuvchilari uchun eng tanish muhitda tezkor tajriba.</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- Biznes Model & Final CTA -->
-      <div id="biznes-model" class="rounded-3xl p-6 sm:p-9 bg-gradient-to-br from-registan-900 via-registan-900 to-slate-900 text-white border border-slate-800">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div class="lg:col-span-8 space-y-4">
-            <span class="inline-block text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-sahro-600/25 text-sahro-300 border border-sahro-500/40">
-              Biznes Model
-            </span>
-            <h3 class="text-2xl sm:text-3xl font-extrabold text-white">
-              Barqaror daromad va mahalliy turizm hamkorligi
-            </h3>
-            <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
-              Sayohatchilar uchun asosiy marshrut tuzish qulay va sodda, mahalliy bizneslar uchun esa qo‘shimcha qiymat yaratiladi: mehmonxona va oilaviy uylar bronidan hamkorlik ulushi, sertifikatlangan mahalliy gidlar/transferlar tavsiyasi hamda kengaytirilgan sayohat paketlari.
-            </p>
-          </div>
-
-          <div class="lg:col-span-4 flex flex-col items-stretch lg:items-end gap-3">
-            <a
-              href="https://t.me/Safar_ai_uzb_bot"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="w-full text-center py-4 px-6 rounded-2xl bg-sahro-600 hover:bg-sahro-500 text-white font-extrabold text-sm sm:text-base shadow-xl transition-colors"
-            >
-              Botda davom etish (@Safar_ai_uzb_bot)
-            </a>
-            <span class="text-xs text-slate-400 text-center lg:text-right">
-              https://t.me/Safar_ai_uzb_bot
-            </span>
-          </div>
-        </div>
-      </div>
-
-    </div>
-  </section>
-
-  <!-- FOOTER -->
-  <footer class="bg-registan-900 text-slate-400 py-8 border-t border-slate-800">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm">
-      <p class="font-semibold text-white">
-        SafarAI — O‘zbekiston bo‘ylab aqlli sayohat gidi
-      </p>
-      <a
-        href="https://t.me/Safar_ai_uzb_bot"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="text-sahro-400 hover:text-sahro-300 font-bold transition-colors"
-      >
-        @Safar_ai_uzb_bot →
-      </a>
-    </div>
-  </footer>
-
-  <!-- PURE VANILLA JS TRIP SIMULATOR & UI LOGIC -->
-  <script>
-    (function () {
-      'use strict';
-
-      // Rich destination itineraries tailored to Uzbekistan
-      const ROUTES = {
-        'Zomin': {
-          summary: 'Archa o‘rmonlari, Suffa platosi, osma ko‘prik va tog‘ havosida hordiq.',
-          days: [
-            { title: 'Zomin milliy bog‘i va archazor so‘qmoqlari', detail: 'Ertalab toza tog‘ havosida sayr, buloqlar va tabiat manzaralari.', food: 'Zomin tandir go‘shti va issiq patir' },
-            { title: 'Suffa platosi va osma ko‘prik', detail: 'Balandlikdagi panoramali ko‘prik, foto-nuqtalar va sokin hordiq.', food: 'Tog‘ choyxonasida sho‘rva va ko‘k choy' },
-            { title: 'O‘riklisoy va ekoturizm marshruti', detail: 'Dara bo‘ylab yengil piyoda yurish va mahalliy hunarmandchilik.', food: 'Qozon kabob va yangi uzilgan mevalar' },
-            { title: 'Baxmal bog‘lari va qishloq muhiti', detail: 'Mahalliy bog‘lar bilan tanishish va tabiiy asal/meva xaridi.', food: 'Milliy nonushta: qaymoq, asal va patir' },
-            { title: 'Sokin dam olish va qaytish yo‘li', detail: 'Xotiraviy suratlar va yo‘l oldidan yengil hordiq.', food: 'Yo‘l ustida milliy lag‘mon yoki somsa' }
-          ]
-        },
-        'Samarqand': {
-          summary: 'Registon, Go‘ri Amir, Shohi Zinda, Siyob bozori va Afrosiyob an’analari.',
-          days: [
-            { title: 'Registon maydoni va Go‘ri Amir maqbarasi', detail: 'Ulug‘bek, Sherdor va Tillakori madrasalarini ko‘zdan kechirish.', food: 'Samarqand oshi va issiq non' },
-            { title: 'Shohi Zinda, Bibixonim va Siyob bozori', detail: 'Moviy koshinli maqbaralar va rang-barang sharq bozori sayri.', food: 'Siyob atrofida kabob va ko‘k somsa' },
-            { title: 'Ulug‘bek rasadxonasi va Konigil qishlog‘i', detail: 'Qadimiy rasadxona hamda qo‘lda qog‘oz yasash ustaxonasi.', food: 'Konigil soy bo‘yida milliy tushlik' },
-            { title: 'Boqiy Shahar va eshkak eshish kanali', detail: 'Zamonaviy tarixiy majmua bo‘ylab kechki sayr.', food: 'Milliy va sharqona kechki taomlar' },
-            { title: 'Hazrati Xizr va mahalliy hunarmandlar', detail: 'Katta shahar panoramasi va esdalik sovg‘alari tanlash.', food: 'Qovurdoq va choy marosimi' }
-          ]
-        },
-        'Buxoro': {
-          summary: 'Poi Kalon, Ark qal’asi, Labi Hovuz va qadimiy savdo gumbazlari.',
-          days: [
-            { title: 'Labi Hovuz va savdo toqilari', detail: 'Qadimiy hovuz bo‘yida sayr, zargarlik va miniatyura ustaxonalari.', food: 'Buxoro oshi (sariq va oq osh)' },
-            { title: 'Poi Kalon majmuasi va Ark qal’asi', detail: 'Minorai Kalon, Mir Arab madrasasi va Buxoro tarixi.', food: 'G‘ijduvon kabobi va yalpizli choy' },
-            { title: 'Sitorai Mohi Xosa va Bahouddin Naqshband', detail: 'Amirlar yozgi saroyi va ziyoratgohga qulay marshrut.', food: 'Mahalliy oshxonada manti va sho‘rva' },
-            { title: 'Chor Minor va eski shahar ko‘chalari', detail: 'Sokin ko‘chalar bo‘ylab piyoda sayr va fotosessiya.', food: 'Milliy taomlar va shirinliklar' },
-            { title: 'Kulolchilik ustaxonalari va xarid', detail: 'An’anaviy sopol buyumlar va kashtachilik bilan tanishish.', food: 'Qulay tushlik va yo‘lga tayyorgarlik' }
-          ]
-        },
-        'Xiva': {
-          summary: 'Ichan Qal’a ichidagi tarixiy obidalar, Kalta Minor va Xorazm taomlari.',
-          days: [
-            { title: 'Ichan Qal’a — Kalta Minor va Ko‘hna Ark', detail: 'Qadimiy devorlar ichida sayr va qal’a ustidan ko‘rinish.', food: 'Xorazm shivit oshi va tuxum barak' },
-            { title: 'Tosh Hovli saroyi va Juma masjidi', detail: 'Yog‘och o‘ymakorligi ustunlari va noyob me’morchilik.', food: 'Xorazm balig‘i va mahalliy salatlar' },
-            { title: 'Pahlavon Mahmud maqbarasi va Islom Xo‘ja', detail: 'Ziyorat va minoradan Xiva manzarasini tomosha qilish.', food: 'Gumma va qovurma lag‘mon' },
-            { title: 'Nurullaboy saroyi va hunarmandchilik', detail: 'Saroy zallari va milliy kashtachilik namunalari.', food: 'Tandir go‘shti va ko‘k choy' },
-            { title: 'Qadimiy darvozalar va yakuniy sayr', detail: 'Ota Darvoza atrofida xotira suratlari va xaridlar.', food: 'Xorazmcha nonushta va tushlik' }
-          ]
-        },
-        'Toshkent & Chorvoq': {
-          summary: 'Poytaxt madaniy maskanlari hamda Chorvoq–Amirsoy tabiat manzaralari.',
-          days: [
-            { title: 'Toshkent — Hazrati Imom, Chorsu va markaz', detail: 'Tarixiy majmua, Chorsu bozori va shahar markazi bo‘ylab sayr.', food: 'Toshkent oshi va tandir somsa' },
-            { title: 'Chorvoq suv ombori va tog‘ etagi', detail: 'Suv bo‘yida hordiq, toza havo va panoramali nuqtalar.', food: 'Baliq, shashlik va ko‘katli choy' },
-            { title: 'Amirsoy tog‘ kurorti va dor yo‘li', detail: 'Tog‘ cho‘qqisiga ko‘tarilish va faol hordiq.', food: 'Tog‘ restoranida issiq taomlar' },
-            { title: 'Yapon bog‘i, muzeylar va kechki shahar', detail: 'Sokin bog‘ sayri va shahar hayoti.', food: 'Milliy va yevropa taomlari' },
-            { title: 'So‘qoq yoki Chimyon yo‘nalishida sayr', detail: 'Tabiat qo‘ynida yakuniy kun va hordiq.', food: 'So‘qoq somsasi va choy' }
-          ]
-        },
-        'Kombo marshrut': {
-          summary: 'Eng mashhur shaharlar va tabiat maskanlarini bir tartibli marshrutda birlashtiruvchi reja.',
-          days: [
-            { title: 'Samarqand: Registon va tarixiy markaz', detail: 'Afrosiyob yoki qulay transportda Samarqand obidalari.', food: 'Samarqand oshi va non' },
-            { title: 'Buxoro: Poi Kalon va Labi Hovuz', detail: 'Qadimiy Buxoro arxitekturasi va bozor muhiti.', food: 'Buxoro oshi va kabob' },
-            { title: 'Zomin: Tog‘ havosi va archazorlar', detail: 'Tabiat qo‘ynida ekoturizm va toza havo.', food: 'Zomin tandir go‘shti' },
-            { title: 'Xiva: Ichan Qal’a mo‘jizasi', detail: 'Ochiq osmon ostidagi qadimiy shahar bo‘ylab sayr.', food: 'Shivit oshi va tuxum barak' },
-            { title: 'Toshkent & Chorvoq: Yakuniy hordiq', detail: 'Poytaxt va tog‘/suv bo‘yida safarni yakunlash.', food: 'Toshkent oshi va milliy shirinliklar' }
-          ]
-        }
-      };
-
-      // Daily UZS baseline per person by budget tier
-      const BUDGET_TIERS = {
-        'Ekonom': {
-          dailyTotal: 280000,
-          stayNote: 'Mehmon uy / hostel',
-          transportNote: 'Tejamkor transport va mahalliy qatnov',
-          ratios: { transport: 0.30, stay: 0.25, food: 0.27, tickets: 0.18 }
-        },
-        'Standart': {
-          dailyTotal: 520000,
-          stayNote: '3★ mehmonxona / qulay xona',
-          transportNote: 'Tezyurar poyezd / qulay transfer',
-          ratios: { transport: 0.28, stay: 0.32, food: 0.24, tickets: 0.16 }
-        },
-        'Komfort': {
-          dailyTotal: 980000,
-          stayNote: '4★–5★ mehmonxona / kurort',
-          transportNote: 'VIP / shaxsiy avtomobil va gid',
-          ratios: { transport: 0.27, stay: 0.36, food: 0.22, tickets: 0.15 }
-        }
-      };
-
-      // Trip style emphasis notes
-      const STYLE_NOTES = {
-        'Oilaviy va qulay sayohat': 'Oilaviy xavfsizlik, qulay dam olish va ortiqcha charchatmaydigan vaqt taqsimoti.',
-        'Tarix va madaniyat': 'Me’moriy obidalar, madrasalar, muzeylar va tarixiy manbalarga urg‘u.',
-        'Ekoturizm va faol hordiq': 'Tog‘, o‘rmon, piyoda yurish va ochiq havodagi faoliyatlarga ustuvorlik.',
-        'Gastronomik tur': 'Har hududning mashhur milliy taomlari, bozorlari va choyxonalari.'
-      };
-
-      let state = {
-        direction: 'Kombo marshrut',
-        days: 3,
-        budget: 'Standart',
-        tripType: 'Oilaviy va qulay sayohat'
-      };
-
-      function formatUZS(amount) {
-        const safeNum = Number.isFinite(amount) ? Math.round(amount) : 0;
-        return safeNum.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' UZS';
-      }
-
-      function escapeHTML(str) {
-        return String(str)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
-      }
-
-      function computeBudgetBreakdown(days, budgetKey) {
-        const tier = BUDGET_TIERS[budgetKey] || BUDGET_TIERS['Standart'];
-        const total = tier.dailyTotal * days;
-        const hasStay = days > 1;
-
-        if (!hasStay) {
-          // Single-day trip without overnight hotel
-          const transport = Math.round(total * 0.38);
-          const food = Math.round(total * 0.36);
-          const tickets = Math.max(0, total - transport - food);
-          return { total, transport, stay: 0, food, tickets, tier };
-        }
-
-        const transport = Math.round(total * tier.ratios.transport);
-        const stay = Math.round(total * tier.ratios.stay);
-        const food = Math.round(total * tier.ratios.food);
-        const tickets = Math.max(0, total - transport - stay - food);
-
-        return { total, transport, stay, food, tickets, tier };
-      }
-
-      function renderPlan() {
-        try {
-          const dirSelect = document.getElementById('directionSelect');
-          const typeSelect = document.getElementById('tripTypeSelect');
-          const outputEl = document.getElementById('planOutput');
-          const statusEl = document.getElementById('statusFeedback');
-
-          if (!outputEl) return;
-
-          if (dirSelect && dirSelect.value) state.direction = dirSelect.value;
-          if (typeSelect && typeSelect.value) state.tripType = typeSelect.value;
-
-          const route = ROUTES[state.direction] || ROUTES['Kombo marshrut'];
-          const breakdown = computeBudgetBreakdown(state.days, state.budget);
-          const styleTip = STYLE_NOTES[state.tripType] || STYLE_NOTES['Oilaviy va qulay sayohat'];
-
-          const dayCards = [];
-          for (let i = 0; i < state.days; i++) {
-            const item = route.days[i % route.days.length];
-            const perDayCost = Math.round(breakdown.total / state.days);
-            dayCards.push(`
-              <div class="rounded-2xl border border-slate-200 bg-slate-50/90 p-4 space-y-1.5">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <span class="inline-flex items-center gap-2 text-xs sm:text-sm font-extrabold text-registan-800">
-                    <span class="w-6 h-6 rounded-lg bg-registan-700 text-white text-xs flex items-center justify-center">${i + 1}</span>
-                    <span>${i + 1}-kun: ${escapeHTML(item.title)}</span>
-                  </span>
-                  <span class="text-xs font-bold text-sahro-700 bg-sahro-400/20 px-2.5 py-0.5 rounded-full">
-                    ~${formatUZS(perDayCost)}
-                  </span>
-                </div>
-                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${escapeHTML(item.detail)}</p>
-                <p class="text-xs text-slate-600 pt-1">
-                  <strong class="text-slate-800">Taom tavsiyasi:</strong> ${escapeHTML(item.food)}
-                </p>
-              </div>
-            `);
-          }
-
-          outputEl.innerHTML = `
-            <div class="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-slate-200">
-              <div>
-                <div class="flex flex-wrap items-center gap-2 text-xs font-bold text-registan-700">
-                  <span class="px-2.5 py-0.5 rounded-full bg-registan-100">${escapeHTML(state.direction)}</span>
-                  <span class="px-2.5 py-0.5 rounded-full bg-sahro-400/25 text-sahro-700">${state.days} kun • ${escapeHTML(state.budget)}</span>
-                </div>
-                <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-2">
-                  ${escapeHTML(state.direction)} — ${escapeHTML(state.tripType)}
-                </h3>
-                <p class="text-xs sm:text-sm text-slate-600 mt-1">${escapeHTML(route.summary)}</p>
-              </div>
-
-              <div class="rounded-2xl bg-registan-900 text-white px-4 py-3 border border-slate-800 shrink-0">
-                <p class="text-[11px] uppercase tracking-wider text-sahro-300 font-bold">Jami Byudjet</p>
-                <p class="text-lg sm:text-xl font-extrabold text-white mt-0.5">${formatUZS(breakdown.total)}</p>
-              </div>
-            </div>
-
-            <!-- UZS Cost Breakdown -->
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-              <div class="rounded-2xl p-3 bg-registan-50 border border-registan-100">
-                <p class="text-[11px] font-bold text-registan-800 uppercase">Transport</p>
-                <p class="text-xs sm:text-sm font-extrabold text-slate-900 mt-1">${formatUZS(breakdown.transport)}</p>
-                <p class="text-[11px] text-slate-600 mt-0.5">${escapeHTML(breakdown.tier.transportNote)}</p>
-              </div>
-
-              <div class="rounded-2xl p-3 bg-sahro-400/15 border border-sahro-500/30">
-                <p class="text-[11px] font-bold text-sahro-700 uppercase">Turar joy</p>
-                <p class="text-xs sm:text-sm font-extrabold text-slate-900 mt-1">${formatUZS(breakdown.stay)}</p>
-                <p class="text-[11px] text-slate-600 mt-0.5">${state.days > 1 ? escapeHTML(breakdown.tier.stayNote) : '1 kunlik (tunashsiz)'}</p>
-              </div>
-
-              <div class="rounded-2xl p-3 bg-slate-100 border border-slate-200">
-                <p class="text-[11px] font-bold text-slate-700 uppercase">Ovqatlanish</p>
-                <p class="text-xs sm:text-sm font-extrabold text-slate-900 mt-1">${formatUZS(breakdown.food)}</p>
-                <p class="text-[11px] text-slate-600 mt-0.5">Milliy taomlar &amp; choy</p>
-              </div>
-
-              <div class="rounded-2xl p-3 bg-slate-100 border border-slate-200">
-                <p class="text-[11px] font-bold text-slate-700 uppercase">Chiptalar</p>
-                <p class="text-xs sm:text-sm font-extrabold text-slate-900 mt-1">${formatUZS(breakdown.tickets)}</p>
-                <p class="text-[11px] text-slate-600 mt-0.5">Obida &amp; kirish to‘lovlari</p>
-              </div>
-            </div>
-
-            <!-- Day-by-Day Cards -->
-            <div class="space-y-3">
-              ${dayCards.join('')}
-            </div>
-
-            <!-- Style Note -->
-            <div class="rounded-2xl bg-amber-50 border border-amber-200 p-3.5 text-xs sm:text-sm text-slate-800">
-              <strong class="text-sahro-700">Sayohat uslubi (${escapeHTML(state.tripType)}):</strong> ${escapeHTML(styleTip)}
-            </div>
-          `;
-
-          if (statusEl) {
-            statusEl.textContent = `Yangilandi: ${state.direction}, ${state.days} kun, ${state.budget} byudjet.`;
-          }
-        } catch (err) {
-          const fallbackEl = document.getElementById('planOutput');
-          if (fallbackEl) {
-            fallbackEl.innerHTML = `
-              <div class="rounded-2xl bg-amber-50 border border-amber-300 p-4 text-sm text-slate-900">
-                <strong>SafarAI:</strong> Marshrutni ko‘rsatishda kichik xatolik yuz berdi. Qayta “Reja tuzish” tugmasini bosing.
-              </div>
-            `;
-          }
-        }
-      }
-
-      function answerGuideQuestion(rawQuestion) {
-        const answerBox = document.getElementById('guideAnswerBox');
-        if (!answerBox) return;
-
-        const q = String(rawQuestion || '').trim();
-        if (!q) {
-          answerBox.innerHTML = `<strong class="text-registan-800">SafarAI Gid:</strong> Iltimos, avval savolingizni kiriting yoki tayyor tugmalardan birini bosing.`;
-          return;
-        }
-
-        const lower = q.toLowerCase();
-        const breakdown = computeBudgetBreakdown(state.days, state.budget);
-        let reply = '';
-
-        if (lower.includes('transport') || lower.includes('poyezd') || lower.includes('yo‘l') || lower.includes('yol')) {
-          reply = `${state.direction} (${state.days} kun, ${state.budget}) uchun taxminiy transport xarajati ${formatUZS(breakdown.transport)}. Shaharlararo tezyurar poyezd yoki mahalliy transfer vaqtini rejangizga qarab oldindan moslashtirish tavsiya etiladi.`;
-        } else if (lower.includes('bola') || lower.includes('oila') || lower.includes('qulay')) {
-          reply = `Oilaviy va bolalar bilan safar uchun ${state.direction} yo‘nalishida kunlik harakatni ertalabki va kechki qulay soatlarga bo‘lish, dam olish tanaffuslarini saqlash eng yaxshi natija beradi.`;
-        } else if (lower.includes('taom') || lower.includes('ovqat') || lower.includes('osh') || lower.includes('milliy')) {
-          reply = `${state.direction} bo‘yicha taxminiy ovqatlanish byudjeti ${formatUZS(breakdown.food)}. Mahalliy oshxonalar va bozorlardagi milliy taomlarni byudjetga mos tanlash mumkin.`;
-        } else if (lower.includes('byudjet') || lower.includes('narx') || lower.includes('xarajat') || lower.includes('pul')) {
-          reply = `${state.days} kunlik ${state.budget} marshrutning umumiy taxminiy byudjeti ${formatUZS(breakdown.total)} (turar joy: ${formatUZS(breakdown.stay)}, chiptalar: ${formatUZS(breakdown.tickets)}).`;
-        } else {
-          reply = `“${escapeHTML(q)}” savoli bo‘yicha: ${state.direction} (${state.days} kun, ${state.budget}, ${state.tripType}) rejasida asosiy nuqtalar va taxminiy ${formatUZS(breakdown.total)} byudjet hisobga olingan. Batafsil bot suhbati uchun @Safar_ai_uzb_bot’ga o‘tishingiz mumkin.`;
-        }
-
-        answerBox.innerHTML = `<strong class="text-registan-800">SafarAI Gid:</strong> ${reply}`;
-      }
-
-      document.addEventListener('DOMContentLoaded', function () {
-        // Mobile menu toggle
-        const menuBtn = document.getElementById('mobileMenuToggle');
-        const drawer = document.getElementById('mobileNavDrawer');
-        const iconOpen = document.getElementById('menuIconOpen');
-        const iconClose = document.getElementById('menuIconClose');
-
-        if (menuBtn && drawer) {
-          menuBtn.addEventListener('click', function () {
-            const isHidden = drawer.classList.contains('hidden');
-            drawer.classList.toggle('hidden', !isHidden);
-            menuBtn.setAttribute('aria-expanded', String(isHidden));
-            if (iconOpen) iconOpen.classList.toggle('hidden', isHidden);
-            if (iconClose) iconClose.classList.toggle('hidden', !isHidden);
-          });
-
-          drawer.querySelectorAll('.mobile-nav-link').forEach(function (link) {
-            link.addEventListener('click', function () {
-              drawer.classList.add('hidden');
-              menuBtn.setAttribute('aria-expanded', 'false');
-              if (iconOpen) iconOpen.classList.remove('hidden');
-              if (iconClose) iconClose.classList.add('hidden');
-            });
-          });
-        }
-
-        // Day buttons
-        document.querySelectorAll('.day-option').forEach(function (btn) {
-          btn.addEventListener('click', function () {
-            const parsed = parseInt(btn.getAttribute('data-days') || '3', 10);
-            state.days = Number.isNaN(parsed) ? 3 : parsed;
-            document.querySelectorAll('.day-option').forEach(function (other) {
-              other.setAttribute('aria-pressed', String(other === btn));
-            });
-          });
+    function updateMap(destData) {
+      if (!map || !markersLayer) return;
+      markersLayer.clearLayers();
+      map.setView(destData.center, destData.zoom);
+
+      const chipsEl = document.getElementById("mapChips");
+      chipsEl.innerHTML = "";
+
+      destData.points.forEach(pt => {
+        const marker = L.marker(pt.coords).bindPopup(`<strong>${pt.title}</strong><br/>${pt.note}`);
+        marker.addTo(markersLayer);
+
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "point-chip";
+        chip.textContent = pt.title;
+        chip.addEventListener("click", () => {
+          map.setView(pt.coords, Math.max(destData.zoom, 14));
+          marker.openPopup();
         });
-
-        // Budget buttons
-        document.querySelectorAll('.budget-option').forEach(function (btn) {
-          btn.addEventListener('click', function () {
-            state.budget = btn.getAttribute('data-budget') || 'Standart';
-            document.querySelectorAll('.budget-option').forEach(function (other) {
-              other.setAttribute('aria-pressed', String(other === btn));
-            });
-          });
-        });
-
-        // Select changes
-        const dirSelect = document.getElementById('directionSelect');
-        if (dirSelect) {
-          dirSelect.addEventListener('change', function () {
-            state.direction = dirSelect.value;
-          });
-        }
-
-        const typeSelect = document.getElementById('tripTypeSelect');
-        if (typeSelect) {
-          typeSelect.addEventListener('change', function () {
-            state.tripType = typeSelect.value;
-          });
-        }
-
-        // Main "Reja tuzish" button
-        const generateBtn = document.getElementById('generatePlanBtn');
-        if (generateBtn) {
-          generateBtn.addEventListener('click', function () {
-            renderPlan();
-          });
-        }
-
-        // Quick question buttons
-        const questionInput = document.getElementById('guideQuestionInput');
-        document.querySelectorAll('.quick-q-btn').forEach(function (qBtn) {
-          qBtn.addEventListener('click', function () {
-            const sample = qBtn.getAttribute('data-sample-q') || '';
-            if (questionInput) questionInput.value = sample;
-            answerGuideQuestion(sample);
-          });
-        });
-
-        // Guide ask button & Enter key
-        const askGuideBtn = document.getElementById('askGuideBtn');
-        if (askGuideBtn) {
-          askGuideBtn.addEventListener('click', function () {
-            answerGuideQuestion(questionInput ? questionInput.value : '');
-          });
-        }
-
-        if (questionInput) {
-          questionInput.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter') {
-              e.preventDefault();
-              answerGuideQuestion(questionInput.value);
-            }
-          });
-        }
-
-        // Render initial plan immediately on load
-        renderPlan();
+        chipsEl.appendChild(chip);
       });
-    })();
+    }
+
+    function formatUZS(num) {
+      return Math.round(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " UZS";
+    }
+
+    function applyLanguage() {
+      const t = I18N[state.lang];
+      document.documentElement.lang = state.lang;
+
+      document.querySelectorAll(".lang-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.lang === state.lang);
+      });
+
+      document.getElementById("brandSub").textContent = t.brandSub;
+      document.getElementById("tgBtnText").textContent = t.tgBtnText;
+      document.getElementById("heroBadge").textContent = t.heroBadge;
+      document.getElementById("heroTitle").textContent = t.heroTitle;
+      document.getElementById("heroDesc").textContent = t.heroDesc;
+      document.getElementById("formTitle").textContent = t.formTitle;
+      document.getElementById("lblDest").textContent = t.lblDest;
+      document.getElementById("lblDays").textContent = t.lblDays;
+      document.getElementById("lblGroup").textContent = t.lblGroup;
+      document.getElementById("lblTravelers").textContent = t.lblTravelers;
+      document.getElementById("lblBudget").textContent = t.lblBudget;
+      document.getElementById("budgetHint").textContent = t.budgetHint;
+      document.getElementById("btnGenText").textContent = t.btnGenText;
+      document.getElementById("resTitle").textContent = t.resTitle;
+      document.getElementById("lblStay").textContent = t.lblStay;
+      document.getElementById("lblFood").textContent = t.lblFood;
+      document.getElementById("lblTransport").textContent = t.lblTransport;
+      document.getElementById("foodSectionTitle").textContent = t.foodSectionTitle;
+      document.getElementById("mapSectionTitle").textContent = t.mapSectionTitle;
+
+      document.querySelectorAll("#daysGroup .choice-btn").forEach(btn => {
+        btn.textContent = `${btn.dataset.days} ${t.dayUnit}`;
+      });
+
+      document.querySelectorAll("#groupGroup .choice-btn").forEach(btn => {
+        btn.textContent = t[btn.dataset.group];
+      });
+
+      const destSelect = document.getElementById("destSelect");
+      Array.from(destSelect.options).forEach(opt => {
+        const dName = t.dests[opt.value]?.name;
+        if (dName) opt.textContent = dName;
+      });
+
+      renderAll();
+    }
+
+    function renderAll() {
+      const t = I18N[state.lang];
+      const destData = t.dests[state.dest];
+      const groupFactor = state.group === "family" ? 0.9 : state.group === "friends" ? 0.92 : 1;
+      const estimated = BASE_PER_PERSON_DAY[state.dest] * state.days * state.travelers * groupFactor;
+
+      const stayCost = Math.round(estimated * 0.42);
+      const foodCost = Math.round(estimated * 0.33);
+      const transCost = Math.max(0, Math.round(estimated - stayCost - foodCost));
+
+      const budgetDiff = state.budget - estimated;
+      const diffText = budgetDiff >= 0
+        ? `${t.withinBudget}: ${formatUZS(budgetDiff)})`
+        : `${t.overBudget}: ${formatUZS(Math.abs(budgetDiff))})`;
+
+      document.getElementById("resMeta").textContent =
+        `${destData.name} • ${state.days} ${t.dayUnit} • ${t[state.group]} (${state.travelers}) • ${t.yourBudget}: ${formatUZS(state.budget)}`;
+      document.getElementById("resTotal").textContent = `${t.estTotal}: ${formatUZS(estimated)}`;
+      document.getElementById("resDiff").textContent = diffText;
+      document.getElementById("resDiff").style.color = budgetDiff >= 0 ? "#047857" : "#b45309";
+
+      document.getElementById("costStay").textContent = formatUZS(stayCost);
+      document.getElementById("costFood").textContent = formatUZS(foodCost);
+      document.getElementById("costTrans").textContent = formatUZS(transCost);
+
+      const container = document.getElementById("daysContainer");
+      container.innerHTML = "";
+
+      for (let d = 1; d <= state.days; d++) {
+        const rotated = destData.activities.map((_, idx) => {
+          return destData.activities[(idx + d - 1) % destData.activities.length];
+        });
+
+        const dayEl = document.createElement("div");
+        dayEl.className = "day-card";
+        dayEl.innerHTML = `
+          <div class="day-title">${t.dayLabel} ${d} — ${destData.name}</div>
+          <ul>${rotated.map(item => `<li>${item}</li>`).join("")}</ul>
+        `;
+        container.appendChild(dayEl);
+      }
+
+      const tagsEl = document.getElementById("foodTags");
+      tagsEl.innerHTML = destData.foods.map(f => `<span class="food-tag">${f}</span>`).join("");
+
+      const placesEl = document.getElementById("placesContainer");
+      placesEl.innerHTML = destData.restaurants.map(r => `
+        <div class="place-item">
+          <div class="place-name">${r.name}</div>
+          <div class="place-meta">${r.spec}</div>
+          <div class="place-desc">${r.desc}</div>
+        </div>
+      `).join("");
+
+      updateMap(destData);
+    }
+
+    document.querySelectorAll(".lang-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.lang = btn.dataset.lang;
+        applyLanguage();
+      });
+    });
+
+    document.getElementById("destSelect").addEventListener("change", e => {
+      state.dest = e.target.value;
+      renderAll();
+    });
+
+    document.querySelectorAll("#daysGroup .choice-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#daysGroup .choice-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.days = Number(btn.dataset.days);
+        renderAll();
+      });
+    });
+
+    document.querySelectorAll("#groupGroup .choice-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#groupGroup .choice-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.group = btn.dataset.group;
+
+        if (state.group === "solo" && state.travelers > 1) state.travelers = 1;
+        if (state.group === "family" && state.travelers < 3) state.travelers = 3;
+        if (state.group === "friends" && state.travelers < 2) state.travelers = 2;
+
+        document.getElementById("travelerCount").textContent = state.travelers;
+        renderAll();
+      });
+    });
+
+    document.getElementById("minusBtn").addEventListener("click", () => {
+      if (state.travelers > 1) {
+        state.travelers -= 1;
+        document.getElementById("travelerCount").textContent = state.travelers;
+        renderAll();
+      }
+    });
+
+    document.getElementById("plusBtn").addEventListener("click", () => {
+      if (state.travelers < 15) {
+        state.travelers += 1;
+        document.getElementById("travelerCount").textContent = state.travelers;
+        renderAll();
+      }
+    });
+
+    document.getElementById("budgetInput").addEventListener("input", e => {
+      const val = Number(e.target.value);
+      state.budget = Number.isFinite(val) && val >= 0 ? val : 0;
+      document.querySelectorAll("#presetBudgets .choice-btn").forEach(b => {
+        b.classList.toggle("active", Number(b.dataset.budget) === state.budget);
+      });
+      renderAll();
+    });
+
+    document.querySelectorAll("#presetBudgets .choice-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#presetBudgets .choice-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.budget = Number(btn.dataset.budget);
+        document.getElementById("budgetInput").value = state.budget;
+        renderAll();
+      });
+    });
+
+    document.getElementById("generateBtn").addEventListener("click", () => {
+      renderAll();
+      document.getElementById("resultCard").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+
+    initMap();
+    applyLanguage();
   </script>
 </body>
 </html>
 
+    
